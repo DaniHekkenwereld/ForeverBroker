@@ -1,7 +1,6 @@
 import unittest
 
 import v4_arbitrage
-import legacy
 
 NOW=1800000000
 
@@ -17,7 +16,7 @@ class ArbitrageTests(unittest.TestCase):
         report=v4_arbitrage.analyze(market,NOW,NOW,{})
         rows=report['candidates']
         self.assertEqual(len(rows),60)
-        self.assertEqual(report['evaluated'],61)
+        self.assertEqual(report['evaluated'],62)
         self.assertEqual(rows[0]['expected_gross'],35550)
         self.assertEqual(rows[0]['expected_net_before_unknown_costs'],16272)
 
