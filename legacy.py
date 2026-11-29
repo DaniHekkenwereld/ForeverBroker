@@ -29,7 +29,7 @@ def parse_market(d):
     for x in d['items']:
         if len(x['o'])!=len(fields): raise ValueError('Invalid market row')
         a=dict(zip(fields,x['o'])); i=int(x['id'])
-        items[i]={**a,'id':i,'name':x.get('name') or f'Item {i}','cls':x.get('cls'),'lvl':x.get('lvl'),'nc':bool(x.get('nc')),'vendor':x.get('sell'),'history':x.get('s') or [],'volume_history':x.get('v') or []}
+        items[i]={**a,'id':i,'name':x.get('name') or f'Item {i}','cls':x.get('cls'),'sub':x.get('sub'),'q':x.get('q'),'lvl':x.get('lvl'),'nc':bool(x.get('nc')),'vendor':x.get('sell'),'history':x.get('s') or [],'volume_history':x.get('v') or []}
     if not items: raise ValueError('Empty snapshot')
     return t,items
 

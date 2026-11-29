@@ -59,6 +59,36 @@ def selectable(name,current,options):
         escape(label)+'</option>' for k,label in options)+'</select>'
 
 
+def arbitrage_panel(report):
+    report=report or {}
+    rows=report.get('candidates') or []
+    names={'DISENCHANT':'Disenchant','SPLIT_ESSENCE':'Greater splitsen','COMBINE_ESSENCE':'Lesser combineren'}
+    table_rows=[]
+    for r in rows:
+        outputs=', '.join(str(o['expected_qty'])+' × #'+str(o['id'])+
+                          (' → #'+str(o['exit_id']) if o['exit_id']!=o['id'] else '')
+                          for o in r.get('outputs',[]))
+        values=[escape(r['status']),escape(names.get(r['kind'],r['kind'])),
+                escape(r['name']),escape(r['input_qty']),escape(money(r['ask'])),
+                escape(money(r['max_buy_before_unknown_costs'])),
+                escape(money(r['expected_net_before_unknown_costs'])),
+                escape(r['roi_pct'])+'%',escape(outputs)]
+        table_rows.append('<tr>'+''.join(cell(v) for v in values)+'</tr>')
+    summary=('<p>Marktdekking: '+escape(report.get('market_items',0))+
+             ' itemsoorten; '+escape(report.get('evaluated',0))+
+             ' conversies berekend; '+escape(report.get('unknown_metadata',0))+
+             ' gear-items zonder kwaliteit/level; '+escape(report.get('missing_materials',0))+
+             ' conversies zonder materiaalprijs.</p>'
+             '<p>Model op basis van community-dropkansen, 5% standaard AH-cut en vraagprijzen/'
+             'gemelde verkopen. Niet-gevalideerde gear, varianten, deposits, omzetting en '
+             'Salvager-kosten eerst in de game controleren. Geen koopautorisatie. '
+             'Winst en ROI zijn per conversiebatch; max inkoop is per input-item.</p>')
+    if not table_rows:return summary+'<p>Geen positieve modelkansen of nog geen data.</p>'
+    return summary+('<div class="tablewrap"><table><thead><tr>'+
+        ''.join('<th>'+x+'</th>' for x in ('Status','Strategie','Item','Input aantal','Prijs / stuk',
+            'Max inkoop / stuk*','Modelwinst / batch*','ROI*','Verwachte materialen (item-ID)'))+
+        '</tr></thead><tbody>'+''.join(table_rows)+'</tbody></table></div>')
+
 def plan_item_ids(plan):
     if not isinstance(plan,str) or not plan.startswith('FT3|'):
         return []
@@ -427,6 +457,9 @@ def render(strategies,refreshed,research=None,activity=None,filters=None):
         detail_group('investeringen','📈 Investeringen en trends',
             str(research.get('shortlist_count') or 0)+' signalen · '+
             str(research.get('rising_count') or 0)+' stijgers',invest_html),
+        detail_group('arbitrage','Disenchant & essence arbitrage',
+            str(len((research.get('arbitrage') or {}).get('candidates') or []))+' modelkansen',
+            arbitrage_panel(research.get('arbitrage'))),
         detail_group('markt','🔍 Alle marktkansen',
             str(rows_count)+' items voor verder onderzoek',opp_html),
         detail_group('zoeklijst','📋 AH-zoeklijst per character',

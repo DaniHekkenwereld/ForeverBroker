@@ -16,6 +16,7 @@ import v4_portfolio
 import v4_daily_radar
 import v4_game_prices
 import v4_price_swings
+import v4_arbitrage
 
 MARKET = 'eu-2-110'
 RESEARCH_LIMIT = 120
@@ -48,6 +49,7 @@ def build(db, clock, cfg):
         'last_attempt':trader.getmeta(db,'market_attempt',0) or None,
         'last_error':trader.getmeta(db,'market_last_error','') or None,
     }
+    result['arbitrage']=v4_arbitrage.analyze({},0,clock,cfg)
     recent_game=v4_game_prices.recent(db,clock,60)
     result['game_checks']=recent_game
     if not row:
@@ -61,6 +63,7 @@ def build(db, clock, cfg):
                   market_fresh=0<=age<=MARKET_FRESH_SECONDS,
                   market_age_seconds=age,
                   market_items=len(market))
+    result['arbitrage']=v4_arbitrage.analyze(market,int(row['t']),clock,cfg)
     # Whole-market 24h swings are a separate detector, NOT a 5-day daily strategy.
     result['price_swings']=v4_price_swings.analyze(market,int(row['t']),clock)
     # The investment radar works on all affordable and unaffordable items.
